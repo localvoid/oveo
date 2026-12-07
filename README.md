@@ -70,8 +70,8 @@ npm install oveo
 ### Vite
 
 ```js
-import { defineConfig } from 'vite';
 import { oveo } from '@oveo/rolldown';
+import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [
@@ -88,8 +88,8 @@ export default defineConfig({
 Full example with every feature turned on:
 
 ```js
-import { defineConfig } from 'vite';
 import { oveo } from '@oveo/rolldown';
+import { defineConfig } from 'vite';
 
 export default defineConfig({
   base: '/assets/',
@@ -249,6 +249,7 @@ In this [externs](#externs) example we describe module `@scope/modulename` with 
 
 ```js
 import { myscope, myfunc } from '@scope/modulename';
+
 import { x } from './module.js';
 
 const fn = myscope((inner_0) => {
@@ -268,6 +269,7 @@ Will be transformed into:
 
 ```js
 import { myscope, myfunc } from '@scope/modulename';
+
 import { x } from './module.js';
 
 const _HOIST_3 = (inner_3) => {
@@ -374,6 +376,7 @@ Works during chunk rendering. Deduplicates expressions marked with `/*@__CONST__
 
 ```js
 import { dedupe } from 'oveo';
+
 import { externalIdentifier } from './module.js';
 
 const obj1 = dedupe({
