@@ -586,7 +586,9 @@ impl<'a> Traverse<'a, TraverseCtxState<'a>> for ModuleOptimizer<'a, '_> {
         // Resolve extern modules
         if let Some(specifiers) = &node.specifiers {
             let source = &node.source;
-            let Some(module) = self.externs.modules().get(source.value.as_str()).cloned() else {
+            let Some(module) =
+                source.value.as_str().and_then(|s| self.externs.modules().get(s)).cloned()
+            else {
                 return;
             };
 
@@ -635,7 +637,6 @@ fn annotate<'a>(
                     SPAN,
                     annotation.flags as f64,
                     None,
-                    NumberBase::Decimal,
                     ast,
                 ))
                 .into(),

@@ -4,7 +4,6 @@ version = "0.4.6"
 edition = "2024"
 authors = ["Boris Kaul <localvoid@gmail.com>"]
 license = "MIT"
-homepage = "https://github.com/localvoid/oveo"
 repository = "https://github.com/localvoid/oveo"
 description = "Javascript optimizer"
 

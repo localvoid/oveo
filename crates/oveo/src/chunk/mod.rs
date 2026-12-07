@@ -117,13 +117,11 @@ impl<'a, 'ctx> Traverse<'a, TraverseCtxState<'a>> for ChunkOptimizer<'a, 'ctx> {
                 }
                 Expression::ComputedMemberExpression(expr) if !expr.optional => {
                     let prop: Option<&str> = match &expr.expression {
-                        Expression::StringLiteral(s) => Some(s.value.as_str()),
+                        Expression::StringLiteral(s) => s.value.as_str(),
                         Expression::TemplateLiteral(t)
                             if t.expressions.is_empty() && t.quasis.len() == 1 =>
                         {
-                            t.quasis.first().and_then(|q| q.value.cooked.as_ref()).map(|s| {
-                                s.as_str()
-                            })
+                            t.quasis.first().and_then(|q| q.value.cooked).and_then(|s| s.as_str())
                         }
                         _ => None,
                     };
@@ -149,13 +147,14 @@ impl<'a, 'ctx> Traverse<'a, TraverseCtxState<'a>> for ChunkOptimizer<'a, 'ctx> {
                         {
                             Some(&m.object)
                         }
-                        Expression::ComputedMemberExpression(m) if !m.optional => match &m.expression
-                        {
-                            Expression::StringLiteral(s) if s.value.as_str() == "toString" => {
-                                Some(&m.object)
+                        Expression::ComputedMemberExpression(m) if !m.optional => {
+                            match &m.expression {
+                                Expression::StringLiteral(s) if s.value == "toString" => {
+                                    Some(&m.object)
+                                }
+                                _ => None,
                             }
-                            _ => None,
-                        },
+                        }
                         _ => None,
                     };
                     match url_object {
@@ -378,8 +377,13 @@ impl<'a, 'ctx> Traverse<'a, TraverseCtxState<'a>> for ChunkOptimizer<'a, 'ctx> {
                     if let Some(arg0) = expr.arguments.pop() {
                         let mut arg0 = arg0.into_expression();
                         if let Expression::StringLiteral(expr) = &mut arg0 {
-                            if let Some(v) = self.property_map.get(expr.value, &ctx.ast) {
-                                expr.value = v;
+                            // `as_arena_str` is `None` for strings containing lone
+                            // surrogates, which have no UTF-8 representation to key
+                            // the property map by; those are left unrenamed.
+                            if let Some(key) = expr.value.as_arena_str()
+                                && let Some(v) = self.property_map.get(key, &ctx.ast)
+                            {
+                                expr.value = v.into();
                             }
                         }
                         *node = arg0;
@@ -554,9 +558,9 @@ fn get_new_url_rel<'a>(new_expr: &NewExpression<'a>, scoping: &Scoping) -> Optio
         return None;
     }
     let rel = match &args[0] {
-        Argument::StringLiteral(s) => s.value.as_str(),
+        Argument::StringLiteral(s) => s.value.as_str()?,
         Argument::TemplateLiteral(t) if t.expressions.is_empty() && t.quasis.len() == 1 => {
-            t.quasis.first()?.value.cooked.as_ref()?.as_str()
+            t.quasis.first()?.value.cooked?.as_str()?
         }
         _ => return None,
     };
@@ -605,14 +609,11 @@ fn is_import_meta_url<'a>(expr: &Argument<'a>) -> bool {
         }
         Argument::ComputedMemberExpression(url) if !url.optional => {
             let is_url_key = match &url.expression {
-                Expression::StringLiteral(s) => s.value.as_str() == "url",
+                Expression::StringLiteral(s) => s.value == "url",
                 Expression::TemplateLiteral(t)
                     if t.expressions.is_empty() && t.quasis.len() == 1 =>
                 {
-                    t.quasis
-                        .first()
-                        .and_then(|q| q.value.cooked.as_ref())
-                        .is_some_and(|s| s.as_str() == "url")
+                    t.quasis.first().and_then(|q| q.value.cooked).is_some_and(|s| s == "url")
                 }
                 _ => false,
             };

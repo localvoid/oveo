@@ -6,7 +6,6 @@ version = "0.0.1"
 authors = ["Boris Kaul <localvoid@gmail.com>"]
 edition = "2024"
 license = "MIT"
-homepage = "https://github.com/localvoid/oveo"
 repository = "https://github.com/localvoid/oveo"
 description = "oveo javascript optimizer NAPI bindings"
 

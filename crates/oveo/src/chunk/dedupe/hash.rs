@@ -221,6 +221,9 @@ fn walk_object_property_kind<'a>(
 ) -> Option<()> {
     match node {
         ObjectPropertyKind::ObjectProperty(node) => walk_object_property(state, w, node, scoping),
+        // Method properties hold function values, which `walk_expr` cannot hash,
+        // so objects containing them are not deduped.
+        ObjectPropertyKind::MethodProperty(_) => None,
         ObjectPropertyKind::SpreadProperty(node) => walk_spread_element(state, w, node, scoping),
     }
 }
@@ -247,6 +250,9 @@ fn walk_property_key<'a>(
 ) -> Option<()> {
     match node {
         PropertyKey::StaticIdentifier(node) => walk_identifier_name(w, node),
+        PropertyKey::StaticStringLiteral(node) => walk_string_literal(state, w, node, address),
+        PropertyKey::StaticNumericLiteral(node) => walk_numeric_literal(w, node),
+        PropertyKey::StaticBigIntLiteral(node) => walk_big_int_literal(state, w, node, address),
         PropertyKey::PrivateIdentifier(node) => walk_private_identifier(w, node),
         PropertyKey::BooleanLiteral(node) => walk_boolean_literal(w, node),
         PropertyKey::NullLiteral(_) => walk_null_literal(w),
