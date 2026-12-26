@@ -13,13 +13,13 @@
     "napi-build": "napi build --platform --esm --manifest-path ./packages/@oveo/optimizer/Cargo.toml --package-json-path ./packages/@oveo/optimizer/package.json --output-dir ./packages/@oveo/optimizer"
   },
   "devDependencies": {
-    "@napi-rs/cli": "^3.11.1",
-    "@types/bun": "^1.4.5",
-    "@types/node": "^26.6.11",
-    "oxfmt": "^0.81.0",
-    "oxlint": "^1.96.0",
-    "oxlint-tsgolint": "^7.0.2009",
-    "rolldown": "^1.4.0",
-    "typescript": "^7.0.2"
+    "@napi-rs/cli": "^3.13.0",
+    "@types/bun": "^1.5.0",
+    "@types/node": "^26.6.12",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "rolldown": "^1.6.0",
+    "typescript": "^7.1.2"
   }
 }
